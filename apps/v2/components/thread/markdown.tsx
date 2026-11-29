@@ -22,7 +22,7 @@ import { MermaidDiagram } from "./mermaid-diagram";
    plugin always reports its own (GitHub) default, so the `shikiTheme` prop
    is silently ignored whenever a code plugin is installed. */
 const CODE_PLUGIN = createCodePlugin({
-  themes: ["material-theme-lighter", "material-theme-darker"],
+  themes: ["min-light", "material-theme-darker"],
 });
 
 const PLUGINS: PluginConfig = {
