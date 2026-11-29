@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useMemo, useState } from "react";
-import { code } from "@streamdown/code";
+import { createCodePlugin } from "@streamdown/code";
 import { createMathPlugin } from "@streamdown/math";
 import { Streamdown, type PluginConfig, type StreamdownProps } from "streamdown";
 import "katex/dist/katex.min.css";
@@ -17,20 +17,21 @@ import { MermaidDiagram } from "./mermaid-diagram";
    on freshly streamed text. Memoized because the thread re-renders on every
    streamed chunk and only the tail message changes. */
 
+/* Material pair, [light, dark]. Themes MUST live on the code plugin:
+   Streamdown resolves `plugins.code.getThemes() ?? shikiTheme`, and the
+   plugin always reports its own (GitHub) default, so the `shikiTheme` prop
+   is silently ignored whenever a code plugin is installed. */
+const CODE_PLUGIN = createCodePlugin({
+  themes: ["min-light", "material-theme-darker"],
+});
+
 const PLUGINS: PluginConfig = {
-  code,
+  code: CODE_PLUGIN,
   /* Single-dollar stays off: `$5 and $10` is money, not math. LaTeX-style
      `\(...\)` / `\[...\]` are normalized to `$$` before parsing instead. */
   math: createMathPlugin({ singleDollarTextMath: false }),
   renderers: [{ language: "mermaid", component: MermaidDiagram }],
 };
-
-/* Same pair the main app renders with — monochrome-friendly on both
-   surfaces. */
-const SHIKI_THEMES: NonNullable<StreamdownProps["shikiTheme"]> = [
-  "github-light",
-  "github-dark-default",
-];
 
 const CONTROLS: NonNullable<StreamdownProps["controls"]> = {
   code: { copy: true, download: true },
@@ -108,7 +109,6 @@ export const Markdown = memo(function Markdown({
       isAnimating={streaming}
       animated={live ? ANIMATION : false}
       plugins={PLUGINS}
-      shikiTheme={SHIKI_THEMES}
       controls={CONTROLS}
       components={TABLE_COMPONENTS}
       linkSafety={LINK_SAFETY}
@@ -117,7 +117,7 @@ export const Markdown = memo(function Markdown({
         /* w-full matters: the message column aligns items-start, so without
            it this block sizes to its content and wide tables/code push past
            the pane instead of scrolling inside it. */
-        "t-markdown w-full min-w-0 space-y-4 text-[15px]/7 [&_pre]:text-[13px]/6",
+        "t-markdown w-full min-w-0 space-y-4 text-[15px]/7 [&_pre]:text-[13px]/5",
         className,
       )}
     >
