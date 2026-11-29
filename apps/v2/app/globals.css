@@ -1001,6 +1001,15 @@ body {
   display: block;
 }
 
+/* material-theme-lighter paints its tokens in pale pastels (plain text is
+   #90A4AE) that wash out on a near-white block. In light mode only, sink
+   every token toward black — hue survives, contrast clears ~4.5:1. Tokens
+   carry their light color as `--sdm-c`; dark mode reads `--shiki-dark`
+   and is left alone. Unlayered, so it beats Streamdown's utility class. */
+:root:not(.dark) [data-streamdown="code-block-body"] pre > code > span > span {
+  color: color-mix(in oklab, var(--sdm-c, currentColor) 65%, black);
+}
+
 /* Math in thread prose: long equations scroll sideways instead of pushing
    the pane, and KaTeX's own display margins yield to the prose rhythm
    (space-y-4 on the markdown root). Inherited `currentColor` keeps it
