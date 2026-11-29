@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useMemo, useState } from "react";
-import { code } from "@streamdown/code";
+import { createCodePlugin } from "@streamdown/code";
 import { createMathPlugin } from "@streamdown/math";
 import { Streamdown, type PluginConfig, type StreamdownProps } from "streamdown";
 import "katex/dist/katex.min.css";
@@ -17,19 +17,21 @@ import { MermaidDiagram } from "./mermaid-diagram";
    on freshly streamed text. Memoized because the thread re-renders on every
    streamed chunk and only the tail message changes. */
 
+/* Material pair, [light, dark]. Themes MUST live on the code plugin:
+   Streamdown resolves `plugins.code.getThemes() ?? shikiTheme`, and the
+   plugin always reports its own (GitHub) default, so the `shikiTheme` prop
+   is silently ignored whenever a code plugin is installed. */
+const CODE_PLUGIN = createCodePlugin({
+  themes: ["material-theme-lighter", "material-theme-darker"],
+});
+
 const PLUGINS: PluginConfig = {
-  code,
+  code: CODE_PLUGIN,
   /* Single-dollar stays off: `$5 and $10` is money, not math. LaTeX-style
      `\(...\)` / `\[...\]` are normalized to `$$` before parsing instead. */
   math: createMathPlugin({ singleDollarTextMath: false }),
   renderers: [{ language: "mermaid", component: MermaidDiagram }],
 };
-
-/* Material pair — lighter on light surfaces, darker on dark. */
-const SHIKI_THEMES: NonNullable<StreamdownProps["shikiTheme"]> = [
-  "material-theme-lighter",
-  "material-theme-darker",
-];
 
 const CONTROLS: NonNullable<StreamdownProps["controls"]> = {
   code: { copy: true, download: true },
@@ -107,7 +109,6 @@ export const Markdown = memo(function Markdown({
       isAnimating={streaming}
       animated={live ? ANIMATION : false}
       plugins={PLUGINS}
-      shikiTheme={SHIKI_THEMES}
       controls={CONTROLS}
       components={TABLE_COMPONENTS}
       linkSafety={LINK_SAFETY}
