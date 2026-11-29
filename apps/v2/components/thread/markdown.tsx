@@ -25,11 +25,10 @@ const PLUGINS: PluginConfig = {
   renderers: [{ language: "mermaid", component: MermaidDiagram }],
 };
 
-/* Same pair the main app renders with — monochrome-friendly on both
-   surfaces. */
+/* Material pair — lighter on light surfaces, darker on dark. */
 const SHIKI_THEMES: NonNullable<StreamdownProps["shikiTheme"]> = [
-  "github-light",
-  "github-dark-default",
+  "material-theme-lighter",
+  "material-theme-darker",
 ];
 
 const CONTROLS: NonNullable<StreamdownProps["controls"]> = {
