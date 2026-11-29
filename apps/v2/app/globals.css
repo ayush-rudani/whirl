@@ -1001,15 +1001,6 @@ body {
   display: block;
 }
 
-/* material-theme-lighter's pastel tokens get the most contrast they can on
-   pure white, so light mode pins the code surface (body + pre) to #fff
-   instead of the theme's off-white. Dark mode keeps the theme background.
-   Unlayered, so it beats Streamdown's utility classes. */
-:root:not(.dark) [data-streamdown="code-block-body"],
-:root:not(.dark) [data-streamdown="code-block-body"] pre {
-  background-color: #fff;
-}
-
 /* Math in thread prose: long equations scroll sideways instead of pushing
    the pane, and KaTeX's own display margins yield to the prose rhythm
    (space-y-4 on the markdown root). Inherited `currentColor` keeps it
